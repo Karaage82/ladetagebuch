@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ladetagebuch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b7a75">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ladetagebuch">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#12171c;--mute:#5b6670;--line:#d9dfe3;--acc:#0b7a75;--acc-ink:#fff;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1417;--card:#192024;--ink:#e8edf0;--mute:#93a1ab;--line:#2a343a;--acc:#3cc4bb;--acc-ink:#062826;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1417;--card:#192024;--ink:#e8edf0;--mute:#93a1ab;--line:#2a343a;--acc:#3cc4bb;--acc-ink:#062826;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.hero{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.hero small{font-size:22px;font-weight:500;color:var(--mute);margin-left:6px;letter-spacing:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:14px 0 22px}
+.stats span{display:block;font-size:13px;color:var(--mute)}
+.stats b{font-size:19px;font-weight:600}
+form,.item{background:var(--card);border:1px solid var(--line);border-radius:14px}
+form{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label,.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.full{grid-column:1/-1}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+select{flex:1}
+.row{display:flex;gap:8px}
+button.star{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;padding:0 12px;white-space:nowrap;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.preview{font-size:14px;color:var(--mute);align-self:center}
+button.add{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;font:inherit;font-weight:600;padding:12px;cursor:pointer}
+h2{font-size:15px;font-weight:600;margin:26px 0 10px}
+.item{padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.item .l b{font-size:18px}
+.item .l span{display:block;font-size:13px;color:var(--mute)}
+.item .l span.seg{color:var(--acc)}
+.item .r{text-align:right;font-weight:600}
+.item button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;padding:6px 0 0;cursor:pointer}
+.item button.sure{color:var(--bad);font-weight:600}
+.empty{color:var(--mute);padding:8px 2px}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+.stt{font-size:13px;color:var(--mute);margin:-10px 0 18px}
+:root{--dc:#c77700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dc:#f2b04a}}
+:root[data-theme="dark"]{--dc:#f2b04a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;padding:6px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+button.cx{padding:10px 12px;text-align:center}
+.pv{margin-bottom:14px}.pv:last-child{margin-bottom:0}
+.pvh{display:flex;justify-content:space-between;gap:8px}
+.pvm{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--bg);border-radius:3px;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.pw{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lg div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lg .mute{color:var(--mute);font-size:13px}
+.bk{margin-top:28px}
+.bk .row{flex-wrap:wrap}
+.bk button,.bk .btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;padding:10px 14px;cursor:pointer}
+.bk .btn{display:inline-block}
+.bk p{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Geladen insgesamt</h1>
+  <div class="hero"><span id="tk">0</span><small>kWh</small></div>
+  <div class="stats">
+    <div><span>Kosten gesamt</span><b id="tc">0,00 €</b></div>
+    <div><span>Ø Preis pro kWh</span><b id="ta">–</b></div>
+    <div><span>Kilometerstand</span><b id="tm">–</b></div>
+    <div><span>Ø Verbrauch</span><b id="tv">–</b></div>
+    <div><span>Ladevorgänge</span><b id="tn">0</b></div>
+  </div>
+  <div class="stt" id="st" role="status"></div>
+
+  <form id="f" autocomplete="off">
+    <div class="preview full" id="ed" hidden></div>
+    <label class="full">Datum<input type="date" id="d" required></label>
+    <div class="field full"><span>Anbieter</span>
+      <div class="row"><select id="a" aria-label="Anbieter"></select><button type="button" class="star" id="fav" aria-pressed="false">☆ Favorit</button></div>
+    </div>
+    <label class="full">Ladeart<select id="t" aria-label="Ladeart"><option value="AC">AC (Wechselstrom, z. B. Wallbox)</option><option value="DC">DC (Gleichstrom, Schnellladen)</option></select></label>
+    <label>Geladene kWh<input type="text" inputmode="decimal" id="k" placeholder="z. B. 42,5" required></label>
+    <label>Kosten (€)<input type="text" inputmode="decimal" id="p" placeholder="z. B. 16,50" required></label>
+    <label class="full">Kilometerstand gesamt (optional)<input type="text" inputmode="numeric" id="m" placeholder="z. B. 12500"></label>
+    <div class="preview full" id="pv">Preis pro kWh: –</div>
+    <div class="preview full" id="pk"></div>
+    <div class="err full" id="er"></div>
+    <button class="add full" type="submit" id="sb">Ladevorgang speichern</button>
+    <button class="star full cx" type="button" id="cx" hidden>Abbrechen</button>
+  </form>
+
+  <h2>Monatsverlauf</h2>
+  <div class="card">
+    <div class="tabs" id="mt"><button type="button" data-m="kwh" aria-pressed="true">kWh</button><button type="button" data-m="cost" aria-pressed="false">Kosten (€)</button><button type="button" data-m="v" aria-pressed="false">Verbrauch</button></div>
+    <div id="mc"></div>
+  </div>
+
+  <h2>Nach Anbieter</h2>
+  <div class="card" id="pa"></div>
+
+  <h2>AC und DC</h2>
+  <div class="card" id="pie"></div>
+
+  <h2>Verlauf</h2>
+  <div id="list"></div>
+
+  <div class="bk">
+    <h2>Sicherung</h2>
+    <div class="row">
+      <button type="button" id="bj">Sicherung speichern</button>
+      <button type="button" id="bc">Als CSV exportieren</button>
+      <label class="btn" for="bi">Sicherung laden</label>
+      <input type="file" id="bi" accept=".json,application/json" hidden>
+    </div>
+    <p id="bm">Deine Daten liegen nur auf diesem Gerät. Speichere hin und wieder eine Sicherung, damit nichts verloren geht.</p>
+  </div>
+</main>
+<script>
+(function(){
+  var KEY="ladetagebuch-v1", items=[], lastPrice="", lastAnb="", favs=[], armed=null;
+  var ANB=["Zuhause / Wallbox","Arbeitgeber","Tesla Supercharger","EnBW mobility+","IONITY","Aral pulse","Shell Recharge","Allego","Fastned","Electra","EWE Go","E.ON Drive","Elli","Maingau (EinfachStromLaden)","Plugsurfing","Lidl","Kaufland","Stadtwerke","Sonstige"];
+  var $=function(i){return document.getElementById(i);};
+  function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);items=o.items||[];lastPrice=o.lastPrice||"";lastAnb=o.lastAnb||"";favs=o.favs||[];}}catch(e){}}
+  var lsOk=true;
+  function state(){return {items:items,lastPrice:lastPrice,lastAnb:lastAnb,favs:favs};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state()));}catch(e){lsOk=false;}status();}
+  function status(){
+    $("st").textContent=lsOk?"Gespeichert auf diesem Gerät. Mach hin und wieder eine Sicherung.":"\u26A0 Speichern nicht möglich. Bitte nutze die Sicherung.";
+  }
+  function cleanItem(x){
+    if(!x||typeof x.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!(x.kwh>0)||!(x.price>=0)||!isFinite(x.id))return null;
+    return {id:+x.id,date:x.date,kwh:+x.kwh,price:+x.price,anbieter:ANB.indexOf(x.anbieter)>-1?x.anbieter:"",art:(x.art==="AC"||x.art==="DC")?x.art:"",km:x.km>0?+x.km:null};
+  }
+  function num(s){return parseFloat(String(s).replace(",","."));}
+  function numKm(s){return parseFloat(String(s).replace(/\./g,"").replace(",","."));}
+  function nf(n,min,max){return n.toLocaleString("de-DE",{minimumFractionDigits:min,maximumFractionDigits:max});}
+  function f2(n){return nf(n,2,2);}
+  function f1(n){return nf(n,0,2);}
+  function fv(n){return nf(n,1,1);}
+  function fi(n){return nf(n,0,0);}
+  function fd(s){var p=s.split("-");return p[2]+"."+p[1]+"."+p[0];}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function calc(){
+    var m=items.filter(function(x){return x.km>0;}).sort(function(a,b){return a.km-b.km;});
+    var seg={},avg=null,i;
+    for(i=1;i<m.length;i++){var d=m[i].km-m[i-1].km;if(d>0)seg[m[i].id]={km:d,v:m[i].kwh/d*100};}
+    if(m.length>=2&&m[m.length-1].km>m[0].km){var e=0;for(i=1;i<m.length;i++)e+=m[i].kwh;avg=e/(m[m.length-1].km-m[0].km)*100;}
+    return {seg:seg,avg:avg,km:m.length?m[m.length-1].km:null};
+  }
+
+  function opt(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}
+  function updFav(){
+    var is=favs.indexOf($("a").value)>-1;
+    $("fav").textContent=is?"★ Favorit":"☆ Favorit";
+    $("fav").setAttribute("aria-pressed",is?"true":"false");
+  }
+  function buildSelect(sel){
+    var cur=sel||$("a").value||lastAnb||"Sonstige";
+    var f=ANB.filter(function(x){return favs.indexOf(x)>-1;});
+    var rest=ANB.filter(function(x){return favs.indexOf(x)<0;});
+    var h="";
+    if(f.length)h+='<optgroup label="Favoriten">'+f.map(opt).join("")+'</optgroup>';
+    h+='<optgroup label="'+(f.length?"Weitere Anbieter":"Alle Anbieter")+'">'+rest.map(opt).join("")+'</optgroup>';
+    $("a").innerHTML=h;
+    $("a").value=ANB.indexOf(cur)>-1?cur:"Sonstige";
+    updFav();
+  }
+  var DCP=["Tesla Supercharger","IONITY","Fastned","Electra"],ACP=["Zuhause / Wallbox","Arbeitgeber"],metric="kwh";
+  function suggestArt(){var v=$("a").value;if(DCP.indexOf(v)>-1)$("t").value="DC";else if(ACP.indexOf(v)>-1)$("t").value="AC";}
+  $("a").onchange=function(){updFav();suggestArt();};
+
+  var editId=null;
+  function todayStr(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);}
+  function startEdit(x){
+    editId=x.id;armed=null;
+    $("d").value=x.date;
+    $("a").value=ANB.indexOf(x.anbieter)>-1?x.anbieter:"Sonstige";
+    updFav();
+    $("t").value=x.art||"AC";
+    if(!x.art)suggestArt();
+    $("k").value=String(x.kwh).replace(".",",");
+    $("p").value=(x.kwh*x.price).toFixed(2).replace(".",",");
+    $("m").value=x.km>0?String(x.km).replace(".",","):"";
+    $("ed").hidden=false;$("ed").textContent="Du bearbeitest den Eintrag vom "+fd(x.date)+".";
+    $("sb").textContent="Änderungen speichern";$("cx").hidden=false;$("er").textContent="";
+    preview();render();
+    $("f").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function endEdit(){
+    var was=editId!==null;editId=null;
+    $("k").value="";$("p").value="";$("m").value="";
+    $("ed").hidden=true;$("sb").textContent="Ladevorgang speichern";$("cx").hidden=true;
+    if(was)$("d").value=todayStr();
+    preview();
+  }
+  $("cx").onclick=function(){endEdit();};
+
+  function drawCharts(c){
+    var b=document.querySelectorAll("#mt button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-m")===metric?"true":"false");
+    monthChart(c);providerList();pie();
+  }
+  $("mt").onclick=function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button"):null;
+    if(!b)return;
+    metric=b.getAttribute("data-m");drawCharts(calc());
+  };
+  function monthChart(c){
+    var m={},keys=[],box=$("mc");
+    items.forEach(function(x){
+      var k=x.date.slice(0,7),o=m[k];
+      if(!o){o=m[k]={kwh:0,cost:0,e:0,km:0};keys.push(k);}
+      o.kwh+=x.kwh;o.cost+=x.kwh*x.price;
+      var s=c.seg[x.id];if(s){o.e+=x.kwh;o.km+=s.km;}
+    });
+    keys.sort();keys=keys.slice(-12);
+    if(!keys.length){box.innerHTML='<div class="empty">Noch keine Daten.</div>';return;}
+    var vals=keys.map(function(k){var o=m[k];return metric==="kwh"?o.kwh:metric==="cost"?o.cost:(o.km>0?o.e/o.km*100:null);});
+    var max=0;vals.forEach(function(v){if(v!==null&&v>max)max=v;});
+    var W=320,H=170,top=20,bot=24,n=keys.length,bw=(W-12)/n,bar=Math.min(bw*0.62,34),ph=H-top-bot;
+    var unit=metric==="kwh"?"kWh":metric==="cost"?"Euro":"kWh pro 100 km";
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Säulendiagramm pro Monat in '+unit+'">';
+    s+='<line x1="6" y1="'+(H-bot)+'" x2="'+(W-6)+'" y2="'+(H-bot)+'" style="stroke:var(--line)"/>';
+    keys.forEach(function(k,i){
+      var v=vals[i],cx=6+bw*i+bw/2,lab=k.slice(5)+"/"+k.slice(2,4);
+      if(v!==null&&max>0){
+        var h=Math.max(v/max*ph,v>0?1:0),y=H-bot-h;
+        s+='<rect x="'+(cx-bar/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bar.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" style="fill:var(--acc)"/>';
+        s+='<text x="'+cx.toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="9" style="fill:var(--ink)">'+(metric==="v"?fv(v):fi(v))+'</text>';
+      }
+      s+='<text x="'+cx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" style="fill:var(--mute)">'+lab+'</text>';
+    });
+    s+='</svg>';
+    box.innerHTML=s+(metric==="v"?'<p class="note">Verbrauch nur für Monate mit Kilometerstand.</p>':'');
+  }
+  function providerList(){
+    var m={},keys=[],box=$("pa");
+    items.forEach(function(x){
+      var k=x.anbieter||"Ohne Angabe",o=m[k];
+      if(!o){o=m[k]={n:0,kwh:0,cost:0};keys.push(k);}
+      o.n++;o.kwh+=x.kwh;o.cost+=x.kwh*x.price;
+    });
+    if(!keys.length){box.innerHTML='<div class="empty">Noch keine Daten.</div>';return;}
+    keys.sort(function(a,b){return m[b].kwh-m[a].kwh;});
+    var max=m[keys[0]].kwh,h="";
+    keys.forEach(function(k){
+      var o=m[k];
+      h+='<div class="pv"><div class="pvh"><b>'+esc(k)+'</b><span>'+f2(o.cost)+' €</span></div>'+
+        '<div class="bar"><i style="width:'+(o.kwh/max*100).toFixed(1)+'%"></i></div>'+
+        '<div class="pvm">'+o.n+(o.n===1?' Ladevorgang':' Ladevorgänge')+' · '+f1(o.kwh)+' kWh · Ø '+f2(o.cost/o.kwh)+' € pro kWh</div></div>';
+    });
+    box.innerHTML=h;
+  }
+  function pie(){
+    var ac=0,dc=0,no=0,box=$("pie");
+    items.forEach(function(x){if(x.art==="AC")ac+=x.kwh;else if(x.art==="DC")dc+=x.kwh;else no+=x.kwh;});
+    var tot=ac+dc;
+    if(!(tot>0)){box.innerHTML='<div class="empty">Noch keine Angabe zur Ladeart. Wähle beim nächsten Ladevorgang AC oder DC.</div>';return;}
+    var R=42,C=2*Math.PI*R,fa=ac/tot,pa=Math.round(fa*100);
+    var s='<svg viewBox="0 0 120 120" width="140" height="140" role="img" aria-label="Kreisdiagramm: AC '+pa+' Prozent, DC '+(100-pa)+' Prozent">';
+    s+='<g transform="rotate(-90 60 60)" fill="none" stroke-width="20"><circle cx="60" cy="60" r="'+R+'" style="stroke:var(--dc)"/>';
+    if(fa>0)s+='<circle cx="60" cy="60" r="'+R+'" style="stroke:var(--acc)" stroke-dasharray="'+(fa*C).toFixed(2)+' '+C.toFixed(2)+'"/>';
+    s+='</g><text x="60" y="58" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">'+fi(tot)+'</text><text x="60" y="72" text-anchor="middle" font-size="9" style="fill:var(--mute)">kWh</text></svg>';
+    var lg='<div class="lg"><div><i style="background:var(--acc)"></i>AC · '+f1(ac)+' kWh · '+pa+' %</div><div><i style="background:var(--dc)"></i>DC · '+f1(dc)+' kWh · '+(100-pa)+' %</div>'+(no>0?'<div class="mute">Ohne Angabe: '+f1(no)+' kWh (nicht im Diagramm)</div>':'')+'</div>';
+    box.innerHTML='<div class="pw">'+s+lg+'</div>';
+  }
+  $("fav").onclick=function(){
+    var v=$("a").value,i=favs.indexOf(v);
+    if(i>-1)favs.splice(i,1);else favs.push(v);
+    save();buildSelect(v);
+  };
+
+  function render(){
+    var c=calc(),kwh=0,cost=0;
+    drawCharts(c);
+    items.forEach(function(x){kwh+=x.kwh;cost+=x.kwh*x.price;});
+    $("tk").textContent=f1(kwh);
+    $("tc").textContent=f2(cost)+" €";
+    $("ta").textContent=kwh>0?f2(cost/kwh)+" €":"–";
+    $("tm").textContent=c.km!==null?fi(c.km)+" km":"–";
+    $("tv").textContent=c.avg!==null?fv(c.avg)+" kWh/100 km":"–";
+    $("tn").textContent=items.length;
+    var L=$("list");L.innerHTML="";
+    if(!items.length){L.innerHTML='<div class="empty">Noch kein Ladevorgang. Trag oben deinen ersten ein.</div>';return;}
+    items.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;}).forEach(function(x){
+      var sg=c.seg[x.id],d=document.createElement("div");d.className="item";
+      var meta=fd(x.date)+(x.anbieter?" · "+esc(x.anbieter):"")+(x.art?" · "+x.art:"");
+      var h='<div class="l"><b>'+f1(x.kwh)+' kWh</b><span>'+meta+'</span><span>'+nf(x.price,2,3)+' € pro kWh</span>';
+      if(x.km>0)h+='<span>Stand '+fi(x.km)+' km</span>';
+      if(sg)h+='<span class="seg">'+fi(sg.km)+' km seit letztem Laden · '+fv(sg.v)+' kWh/100 km</span>';
+      h+='</div><div class="r">'+f2(x.kwh*x.price)+' €<br></div>';
+      d.innerHTML=h;
+      var b=document.createElement("button");b.type="button";
+      b.textContent=armed===x.id?"Wirklich löschen?":"Löschen";
+      if(armed===x.id)b.className="sure";
+      b.onclick=function(){
+        if(armed===x.id){items=items.filter(function(y){return y.id!==x.id;});armed=null;if(editId===x.id)endEdit();save();}
+        else{armed=x.id;}
+        render();
+      };
+      var eb=document.createElement("button");eb.type="button";eb.textContent="Bearbeiten";eb.onclick=function(){startEdit(x);};
+      var rr=d.querySelector(".r");rr.appendChild(eb);rr.appendChild(document.createElement("br"));rr.appendChild(b);
+      L.appendChild(d);
+    });
+  }
+
+  function preview(){
+    var k=num($("k").value),p=num($("p").value),km=numKm($("m").value);
+    $("pv").textContent=(k>0&&p>=0)?"Preis pro kWh: "+nf(p/k,2,3)+" €":"Preis pro kWh: –";
+    var prev=null,last=null,lines=[];
+    items.forEach(function(x){
+      if(x.km>0){
+        if(last===null||x.km>last)last=x.km;
+        if(km>0&&x.km<km&&(prev===null||x.km>prev))prev=x.km;
+      }
+    });
+    if(last!==null)lines.push("Zuletzt eingetragen: "+fi(last)+" km");
+    if(prev!==null){var g=km-prev;lines.push("Seit letztem Laden: "+fi(g)+" km"+(k>0?" · "+fv(k/g*100)+" kWh/100 km":""));}
+    $("pk").innerHTML=lines.join("<br>");
+  }
+  $("k").oninput=preview;$("p").oninput=preview;$("m").oninput=preview;
+
+  $("f").onsubmit=function(e){
+    e.preventDefault();
+    var k=num($("k").value),p=num($("p").value),d=$("d").value,raw=$("m").value.trim();
+    var km=raw===""?null:numKm(raw);
+    if(!(k>0)){$("er").textContent="Bitte gib die geladenen kWh als Zahl ein.";return;}
+    if(!(p>=0)){$("er").textContent="Bitte gib die Kosten als Zahl ein.";return;}
+    if(km!==null&&!(km>0)){$("er").textContent="Bitte gib den Kilometerstand als Zahl ein oder lass das Feld leer.";return;}
+    $("er").textContent="";
+    var entry={id:editId||Date.now(),date:d,kwh:k,price:p/k,anbieter:$("a").value,art:$("t").value,km:km};
+    if(editId&&items.some(function(x){return x.id===editId;})){items=items.map(function(x){return x.id===editId?entry:x;});}else items.push(entry);
+    lastAnb=$("a").value;save();
+    endEdit();armed=null;render();
+  };
+
+  var dl=null;
+  function msg(t){$("bm").textContent=t;}
+  function stamp(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);}
+  function nd(n,d){return n.toFixed(d).replace(".",",");}
+  function saveFile(name,data){
+    try{
+      var type=name.slice(-4)===".csv"?"text/csv;charset=utf-8":"application/json";
+      var blob=new Blob([data],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      msg("Datei erstellt: "+name);
+    }catch(e){msg("Speichern hat nicht geklappt.");}
+  }
+  $("bj").onclick=function(){
+    saveFile("ladetagebuch-sicherung-"+stamp()+".json",JSON.stringify({version:1,items:items,favs:favs,lastPrice:lastPrice,lastAnb:lastAnb},null,1));
+  };
+  $("bc").onclick=function(){
+    var c=calc(),rows=["Datum;Anbieter;Ladeart;kWh;Preis pro kWh (EUR);Kosten (EUR);Kilometerstand;km seit letztem Laden;Verbrauch kWh/100 km"];
+    items.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id;}).forEach(function(x){
+      var s=c.seg[x.id];
+      rows.push([x.date,'"'+String(x.anbieter||"").replace(/"/g,'""')+'"',x.art||"",nd(x.kwh,2),nd(x.price,3),nd(x.kwh*x.price,2),x.km>0?nd(x.km,0):"",s?nd(s.km,0):"",s?nd(s.v,1):""].join(";"));
+    });
+    saveFile("ladetagebuch-"+stamp()+".csv","\uFEFF"+rows.join("\r\n"));
+  };
+  $("bi").onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var o=JSON.parse(r.result),src=Array.isArray(o.items)?o.items:[],add=0,skip=0,seen={};
+        items.forEach(function(x){seen[x.id]=1;});
+        src.forEach(function(x){
+          var ok=x&&typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&x.kwh>0&&x.price>=0&&isFinite(x.id);
+          if(!ok||seen[x.id]){skip++;return;}
+          seen[x.id]=1;
+          items.push(cleanItem(x));
+          add++;
+        });
+        (Array.isArray(o.favs)?o.favs:[]).forEach(function(v){if(ANB.indexOf(v)>-1&&favs.indexOf(v)<0)favs.push(v);});
+        save();buildSelect($("a").value);preview();render();
+        msg(add+" Ladevorgänge übernommen"+(skip?", "+skip+" übersprungen (schon vorhanden oder ungültig)":"")+".");
+      }catch(e){msg("Die Datei konnte nicht gelesen werden. Wähle eine Sicherung aus diesem Ladetagebuch.");}
+    };
+    r.readAsText(f);
+    this.value="";
+  };
+
+  load();
+  $("d").value=todayStr();
+  try{localStorage.setItem("lt-probe","1");localStorage.removeItem("lt-probe");}catch(e){lsOk=false;}
+  buildSelect();suggestArt();preview();render();status();
+})();
+</script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
