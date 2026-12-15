@@ -540,7 +540,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
     }catch(e){msg("Speichern hat nicht geklappt.");}
   }
   $("bj").onclick=function(){
-    saveFile("ladetagebuch-sicherung-"+stamp()+".json",JSON.stringify({version:1,items:items,favs:favs,lastPrice:lastPrice,lastAnb:lastAnb},null,1));
+    saveFile("ladetagebuch-sicherung-"+stamp()+".json",JSON.stringify({version:2,items:items,favs:favs,lastPrice:lastPrice,lastAnb:lastAnb,diesel:{v:$("dv").value,p:$("dp").value},theme:document.documentElement.getAttribute("data-theme")},null,1));
   };
   $("bc").onclick=function(){
     var c=calc(),rows=["Datum;Anbieter;Ladeart;kWh;Preis pro kWh (EUR);Kosten (EUR);Kilometerstand;km seit letztem Laden;Verbrauch kWh/100 km"];
@@ -565,6 +565,12 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
           add++;
         });
         (Array.isArray(o.favs)?o.favs:[]).forEach(function(v){if(ANB.indexOf(v)>-1&&favs.indexOf(v)<0)favs.push(v);});
+        if(o.diesel&&typeof o.diesel==="object"){
+          if(typeof o.diesel.v==="string"&&num(o.diesel.v)>0)$("dv").value=o.diesel.v;
+          if(typeof o.diesel.p==="string"&&num(o.diesel.p)>0)$("dp").value=o.diesel.p;
+          saveDiesel();
+        }
+        if(TCOL[o.theme])applyTheme(o.theme,true);
         save();buildSelect($("a").value);preview();render();
         msg(add+" Ladevorgänge übernommen"+(skip?", "+skip+" übersprungen (schon vorhanden oder ungültig)":"")+".");
       }catch(e){msg("Die Datei konnte nicht gelesen werden. Wähle eine Sicherung aus diesem Ladetagebuch.");}
