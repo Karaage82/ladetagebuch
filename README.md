@@ -32,6 +32,10 @@ Unten in der App gibt es **Sicherung speichern** (JSON) und **Als CSV exportiere
 
 Geänderte Dateien im Repository ersetzen. Bei größeren Änderungen die Zahl in `CACHE` in `sw.js` erhöhen, damit die Offline-Kopie erneuert wird.
 
+## Farbwelten
+
+Oben rechts im Titelbild kannst du zwischen drei Farbwelten wählen (angelehnt an die Field-Notes-Hefte der National Parks): Glacier, Everglades und Hawai'i. Die Wahl wird auf dem Gerät gespeichert. Ohne Auswahl richtet sich die App nach hell oder dunkel in den iPhone-Einstellungen.
+
 ## Icon
 
-Das Icon zeigt ein aufgeschlagenes Buch mit einem Blitz (selbst gezeichnet, Petrol-Grün und Weiß). Du kannst es ersetzen, indem du die drei PNG-Dateien `icon-180.png`, `icon-192.png` und `icon-512.png` austauschst und die Zahl in `CACHE` in `sw.js` erhöhst.
+Das Icon zeigt die Berglandschaft aus dem Titelbild mit dem Blitz in der Sonne (selbst gezeichnet, Farbwelt Glacier).
