@@ -148,6 +148,7 @@ a{color:var(--acct);font-weight:700}
 
   <form id="f" autocomplete="off">
     <div class="preview full" id="ed" hidden></div>
+    <div class="warn full" id="dn" hidden style="margin:0"><span id="dnt"></span><button type="button" class="star" id="dnb" style="padding:8px 12px">Verwerfen</button></div>
     <label class="full">Datum<input type="date" id="d" required></label>
     <div class="field full"><span>Anbieter</span>
       <div class="row"><select id="a" aria-label="Anbieter"></select><button type="button" class="star" id="fav" aria-pressed="false">☆ Favorit</button></div>
@@ -158,6 +159,7 @@ a{color:var(--acct);font-weight:700}
     <label class="full">Kilometerstand gesamt (optional)<input type="text" inputmode="numeric" id="m" placeholder="z. B. 12500"></label>
     <label>Ladestand vorher (%)<input type="text" inputmode="numeric" id="s1" placeholder="z. B. 20"></label>
     <label>Ladestand nachher (%)<input type="text" inputmode="numeric" id="s2" placeholder="z. B. 80"></label>
+    <div class="note full" style="margin:-4px 0 0">Deine Eingaben werden automatisch als Entwurf gespeichert, bis du den Ladevorgang speicherst. So kannst du den Ladestand vor dem Laden eintragen und den Rest danach.</div>
     <div class="field full"><span>Standort</span>
       <div class="row"><button type="button" class="star" id="lb">Standort erfassen</button><button type="button" class="star" id="lc" hidden>Entfernen</button></div>
       <span class="loc" id="ls"></span>
@@ -283,12 +285,13 @@ a{color:var(--acct);font-weight:700}
   }
   var DCP=["Tesla Supercharger","IONITY","Fastned","Electra"],ACP=["Zuhause / Wallbox","Arbeitgeber"],metric="kwh";
   function suggestArt(){var v=$("a").value;if(DCP.indexOf(v)>-1)$("t").value="DC";else if(ACP.indexOf(v)>-1)$("t").value="AC";}
-  $("a").onchange=function(){updFav();suggestArt();};
+  $("a").onchange=function(){updFav();suggestArt();saveDraft();};
 
   var editId=null;
   function todayStr(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);}
   function startEdit(x){
     showPage("home");
+    $("dn").hidden=true;
     editId=x.id;armed=null;
     $("d").value=x.date;
     $("a").value=ANB.indexOf(x.anbieter)>-1?x.anbieter:"Sonstige";
@@ -310,6 +313,7 @@ a{color:var(--acct);font-weight:700}
     $("k").value="";$("p").value="";$("m").value="";$("s1").value="";$("s2").value="";pos=null;locUi();
     $("ed").hidden=true;$("sb").textContent="Ladevorgang speichern";$("cx").hidden=true;
     if(was)$("d").value=todayStr();
+    restoreDraft();
     preview();
   }
   $("cx").onclick=function(){endEdit();};
@@ -422,13 +426,13 @@ a{color:var(--acct);font-weight:700}
     locUi("Suche Standort \u2026");
     navigator.geolocation.getCurrentPosition(function(p){
       pos={lat:Math.round(p.coords.latitude*1e5)/1e5,lon:Math.round(p.coords.longitude*1e5)/1e5};
-      locUi();
+      locUi();saveDraft();
     },function(e){
       pos=null;
       locUi(e&&e.code===3?"Standort nicht rechtzeitig gefunden. Versuche es noch einmal.":"Standort nicht freigegeben oder hier gesperrt. Prüfe die Ortungsdienste und die Freigabe für Safari.");
     },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
   };
-  $("lc").onclick=function(){pos=null;locUi();};
+  $("lc").onclick=function(){pos=null;locUi();saveDraft();};
   function markBackup(){try{localStorage.setItem(BKK,String(Date.now()));}catch(e){}backupBanner();}
   function backupDays(){try{var t=parseInt(localStorage.getItem(BKK),10);if(t>0)return Math.floor((Date.now()-t)/86400000);}catch(e){}return null;}
   function backupBanner(){
@@ -478,6 +482,34 @@ a{color:var(--acct);font-weight:700}
     });
     box.innerHTML=h;
   }
+
+  var DRK="ladetagebuch-draft";
+  function saveDraft(){
+    if(editId!==null)return;
+    var o={d:$("d").value,a:$("a").value,t:$("t").value,k:$("k").value,p:$("p").value,m:$("m").value,s1:$("s1").value,s2:$("s2").value,pos:pos,ts:Date.now()};
+    try{
+      if(!o.k&&!o.p&&!o.m&&!o.s1&&!o.s2&&!o.pos)localStorage.removeItem(DRK);
+      else localStorage.setItem(DRK,JSON.stringify(o));
+    }catch(e){}
+  }
+  function clearDraft(){try{localStorage.removeItem(DRK);}catch(e){}$("dn").hidden=true;}
+  function restoreDraft(){
+    var o=null;
+    try{o=JSON.parse(localStorage.getItem(DRK)||"null");}catch(e){}
+    if(!o||editId!==null){$("dn").hidden=true;return;}
+    if(/^\d{4}-\d{2}-\d{2}$/.test(o.d||""))$("d").value=o.d;
+    if(ANB.indexOf(o.a)>-1){$("a").value=o.a;updFav();}
+    if(o.t==="AC"||o.t==="DC")$("t").value=o.t;
+    $("k").value=o.k||"";$("p").value=o.p||"";$("m").value=o.m||"";$("s1").value=o.s1||"";$("s2").value=o.s2||"";
+    pos=(o.pos&&isFinite(o.pos.lat)&&isFinite(o.pos.lon))?{lat:+o.pos.lat,lon:+o.pos.lon}:null;
+    locUi();preview();
+    $("dn").hidden=false;$("dnt").textContent="Entwurf wiederhergestellt. Trag nach dem Laden die restlichen Werte ein.";
+  }
+  $("dnb").onclick=function(){
+    clearDraft();
+    $("k").value="";$("p").value="";$("m").value="";$("s1").value="";$("s2").value="";pos=null;locUi();preview();
+  };
+  $("t").onchange=saveDraft;$("d").onchange=saveDraft;
 
   function drawCharts(c){
     var b=document.querySelectorAll("#mt button");
@@ -605,7 +637,7 @@ a{color:var(--acct);font-weight:700}
     if(cap>0&&k>0&&s1!==null&&s2!==null&&s2>s1){var en=(s2-s1)/100*cap;lines.push("Im Akku angekommen: "+f1(en)+" kWh · Ladeverlust ca. "+fv(Math.max(0,1-en/k)*100)+" %");}
     $("pk").innerHTML=lines.join("<br>");
   }
-  $("k").oninput=preview;$("p").oninput=preview;$("m").oninput=preview;$("s1").oninput=preview;$("s2").oninput=preview;
+  ["k","p","m","s1","s2"].forEach(function(id){$(id).oninput=function(){preview();saveDraft();};});
 
   $("f").onsubmit=function(e){
     e.preventDefault();
@@ -621,6 +653,7 @@ a{color:var(--acct);font-weight:700}
     var entry={id:editId||Date.now(),date:d,kwh:k,price:p/k,anbieter:$("a").value,art:$("t").value,km:km,s1:q1,s2:q2,lat:pos?pos.lat:null,lon:pos?pos.lon:null};
     if(editId&&items.some(function(x){return x.id===editId;})){items=items.map(function(x){return x.id===editId?entry:x;});}else items.push(entry);
     lastAnb=$("a").value;save();
+    if(editId===null)clearDraft();
     endEdit();armed=null;render();
   };
 
@@ -681,7 +714,7 @@ a{color:var(--acct);font-weight:700}
   load();
   $("d").value=todayStr();
   try{localStorage.setItem("lt-probe","1");localStorage.removeItem("lt-probe");}catch(e){lsOk=false;}
-  initTheme();loadDiesel();buildSelect();suggestArt();preview();render();status();
+  initTheme();loadDiesel();buildSelect();suggestArt();restoreDraft();preview();render();status();
 })();
 </script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
