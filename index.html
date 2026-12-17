@@ -76,6 +76,12 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
 .tabs button{background:var(--field);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .note{font-size:12px;color:var(--mute);margin:8px 0 0}
+a{color:var(--acct);font-weight:700}
+.warn{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:10px 14px;margin:-6px 0 18px;font-size:14px}
+.warn[hidden]{display:none}
+.loc{font-size:13px;font-weight:500;letter-spacing:0;color:var(--mute)}
+.dz{align-items:end}
+#lb,#lc{padding:10px 14px}
 .pv{margin-bottom:14px}.pv:last-child{margin-bottom:0}
 .pvh{display:flex;justify-content:space-between;gap:8px}
 .pvm{font-size:13px;color:var(--mute)}
@@ -138,6 +144,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
     <div><span id="tsl">Ersparnis vs. Diesel</span><b id="ts">–</b></div>
   </div>
   <div class="stt" id="st" role="status"></div>
+  <div class="warn" id="bw" hidden><span id="bwt"></span><button type="button" class="star" id="bwb" style="padding:8px 12px">Jetzt sichern</button></div>
 
   <form id="f" autocomplete="off">
     <div class="preview full" id="ed" hidden></div>
@@ -149,6 +156,12 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
     <label>Geladene kWh<input type="text" inputmode="decimal" id="k" placeholder="z. B. 42,5" required></label>
     <label>Kosten (€)<input type="text" inputmode="decimal" id="p" placeholder="z. B. 16,50" required></label>
     <label class="full">Kilometerstand gesamt (optional)<input type="text" inputmode="numeric" id="m" placeholder="z. B. 12500"></label>
+    <label>Ladestand vorher (%)<input type="text" inputmode="numeric" id="s1" placeholder="z. B. 20"></label>
+    <label>Ladestand nachher (%)<input type="text" inputmode="numeric" id="s2" placeholder="z. B. 80"></label>
+    <div class="field full"><span>Standort</span>
+      <div class="row"><button type="button" class="star" id="lb">Standort erfassen</button><button type="button" class="star" id="lc" hidden>Entfernen</button></div>
+      <span class="loc" id="ls"></span>
+    </div>
     <div class="preview full" id="pv">Preis pro kWh: –</div>
     <div class="preview full" id="pk"></div>
     <div class="err full" id="er"></div>
@@ -156,13 +169,14 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
     <button class="star full cx" type="button" id="cx" hidden>Abbrechen</button>
   </form>
 
-  <h2>Diesel-Vergleich</h2>
+  <h2>Fahrzeug und Diesel-Vergleich</h2>
   <div class="card">
     <div class="dz">
       <label>Diesel-Verbrauch (l/100 km)<input type="text" inputmode="decimal" id="dv"></label>
       <label>Dieselpreis (€/l)<input type="text" inputmode="decimal" id="dp"></label>
     </div>
-    <p class="note">Angenommener Diesel für den Vergleich. Den Dieselpreis trägst du selbst ein, zum Beispiel nach dem ADAC-Durchschnitt unter adac.de/tanken. Die Auswertung findest du unter Statistik.</p>
+    <label class="full" style="margin-bottom:6px">Nutzbare Akkukapazität (kWh)<input type="text" inputmode="decimal" id="cp" placeholder="z. B. 75"></label>
+    <p class="note">Die Akkukapazität brauchst du nur für die Ladeverluste. Angenommener Diesel für den Vergleich. Den Dieselpreis trägst du selbst ein, zum Beispiel nach dem ADAC-Durchschnitt unter adac.de/tanken. Die Auswertung findest du unter Statistik.</p>
   </div>
 </section>
 
@@ -178,6 +192,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
       <label class="btn" for="bi">Sicherung laden</label>
       <input type="file" id="bi" accept=".json,application/json" hidden>
     </div>
+    <p id="bl"></p>
     <p id="bm">Deine Daten liegen nur auf diesem Gerät. Speichere hin und wieder eine Sicherung, damit nichts verloren geht.</p>
   </div>
 </section>
@@ -207,6 +222,11 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
 
   <h2>AC und DC</h2>
   <div class="card" id="pie"></div>
+  <h2>Ladeverluste</h2>
+  <div class="card" id="lo"></div>
+
+  <h2>Ladeorte</h2>
+  <div class="card" id="pl"></div>
 </section>
 </main>
 <nav class="tabbar" id="tb" aria-label="Seiten"><button type="button" data-p="home" aria-current="page">Übersicht</button><button type="button" data-p="list">Verlauf</button><button type="button" data-p="stats">Statistik</button></nav>
@@ -224,7 +244,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
   }
   function cleanItem(x){
     if(!x||typeof x.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!(x.kwh>0)||!(x.price>=0)||!isFinite(x.id))return null;
-    return {id:+x.id,date:x.date,kwh:+x.kwh,price:+x.price,anbieter:ANB.indexOf(x.anbieter)>-1?x.anbieter:"",art:(x.art==="AC"||x.art==="DC")?x.art:"",km:x.km>0?+x.km:null};
+    return {id:+x.id,date:x.date,kwh:+x.kwh,price:+x.price,anbieter:ANB.indexOf(x.anbieter)>-1?x.anbieter:"",art:(x.art==="AC"||x.art==="DC")?x.art:"",km:x.km>0?+x.km:null,s1:(x.s1!=null&&x.s1>=0&&x.s1<=100)?+x.s1:null,s2:(x.s2!=null&&x.s2>=0&&x.s2<=100)?+x.s2:null,lat:(x.lat!=null&&isFinite(x.lat)&&Math.abs(x.lat)<=90)?+x.lat:null,lon:(x.lon!=null&&isFinite(x.lon)&&Math.abs(x.lon)<=180)?+x.lon:null};
   }
   function num(s){return parseFloat(String(s).replace(",","."));}
   function numKm(s){return parseFloat(String(s).replace(/\./g,"").replace(",","."));}
@@ -239,7 +259,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
   function calc(){
     var m=items.filter(function(x){return x.km>0;}).sort(function(a,b){return a.km-b.km;});
     var seg={},avg=null,i,dist=null,cost100=null;
-    for(i=1;i<m.length;i++){var d=m[i].km-m[i-1].km;if(d>0)seg[m[i].id]={km:d,v:m[i].kwh/d*100};}
+    for(i=1;i<m.length;i++){var d=m[i].km-m[i-1].km;if(d>0){var pa=m[i-1],pb=m[i],ex=pa.s2!=null&&pb.s1!=null&&pb.s2!=null&&pb.s2>pb.s1&&pa.s2>pb.s1;seg[pb.id]={km:d,v:(ex?pb.kwh*(pa.s2-pb.s1)/(pb.s2-pb.s1):pb.kwh)/d*100,exact:ex};}}
     if(m.length>=2&&m[m.length-1].km>m[0].km){var e=0,ec=0;dist=m[m.length-1].km-m[0].km;for(i=1;i<m.length;i++){e+=m[i].kwh;ec+=m[i].kwh*m[i].price;}avg=e/dist*100;cost100=ec/dist*100;}
     return {seg:seg,avg:avg,km:m.length?m[m.length-1].km:null,dist:dist,cost100:cost100};
   }
@@ -278,6 +298,8 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
     $("k").value=String(x.kwh).replace(".",",");
     $("p").value=(x.kwh*x.price).toFixed(2).replace(".",",");
     $("m").value=x.km>0?String(x.km).replace(".",","):"";
+    $("s1").value=x.s1!=null?String(x.s1):"";$("s2").value=x.s2!=null?String(x.s2):"";
+    pos=(x.lat!=null&&x.lon!=null)?{lat:x.lat,lon:x.lon}:null;locUi();
     $("ed").hidden=false;$("ed").textContent="Du bearbeitest den Eintrag vom "+fd(x.date)+".";
     $("sb").textContent="Änderungen speichern";$("cx").hidden=false;$("er").textContent="";
     preview();render();
@@ -285,7 +307,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
   }
   function endEdit(){
     var was=editId!==null;editId=null;
-    $("k").value="";$("p").value="";$("m").value="";
+    $("k").value="";$("p").value="";$("m").value="";$("s1").value="";$("s2").value="";pos=null;locUi();
     $("ed").hidden=true;$("sb").textContent="Ladevorgang speichern";$("cx").hidden=true;
     if(was)$("d").value=todayStr();
     preview();
@@ -294,12 +316,13 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
 
   var DKEY="ladetagebuch-diesel";
   function loadDiesel(){
-    try{var o=JSON.parse(localStorage.getItem(DKEY)||"{}");if(o.v)$("dv").value=o.v;if(o.p)$("dp").value=o.p;}catch(e){}
+    try{var o=JSON.parse(localStorage.getItem(DKEY)||"{}");if(o.v)$("dv").value=o.v;if(o.p)$("dp").value=o.p;if(o.c)$("cp").value=o.c;}catch(e){}
     if(!$("dv").value)$("dv").value="5";
     if(!$("dp").value)$("dp").value="2,07";
   }
-  function saveDiesel(){try{localStorage.setItem(DKEY,JSON.stringify({v:$("dv").value,p:$("dp").value}));}catch(e){}}
+  function saveDiesel(){try{localStorage.setItem(DKEY,JSON.stringify({v:$("dv").value,p:$("dp").value,c:$("cp").value}));}catch(e){}}
   $("dv").oninput=$("dp").oninput=function(){saveDiesel();savingsBox(calc());};
+  $("cp").oninput=function(){saveDiesel();preview();lossBox();render();};
   function setTop(l,v,pos){$("tsl").textContent=l;$("ts").textContent=v;$("ts").className=pos?"pos":"";}
   function sv(l,v,big){return '<div class="sv'+(big?' big':'')+'"><span>'+l+'</span><b>'+v+'</b></div>';}
   function savingsBox(c){
@@ -387,10 +410,79 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
   }
   $("sw").onclick=function(e){var b=e.target&&e.target.closest?e.target.closest("button"):null;if(b)applyTheme(b.getAttribute("data-t"),true);};
 
+  var pos=null,BKK="ladetagebuch-backup";
+  function pInt(s){s=String(s).trim();if(s==="")return null;var n=parseFloat(s.replace(",","."));return isFinite(n)?n:NaN;}
+  function mapUrl(a,o){return "https://maps.apple.com/?ll="+a+","+o+"&q=Ladevorgang";}
+  function locUi(msg){
+    $("lc").hidden=!pos;
+    $("ls").textContent=msg||(pos?"Standort gespeichert ("+pos.lat.toFixed(4).replace(".",",")+", "+pos.lon.toFixed(4).replace(".",",")+")":"");
+  }
+  $("lb").onclick=function(){
+    if(!navigator.geolocation){locUi("Standort wird hier nicht unterstützt.");return;}
+    locUi("Suche Standort \u2026");
+    navigator.geolocation.getCurrentPosition(function(p){
+      pos={lat:Math.round(p.coords.latitude*1e5)/1e5,lon:Math.round(p.coords.longitude*1e5)/1e5};
+      locUi();
+    },function(e){
+      pos=null;
+      locUi(e&&e.code===3?"Standort nicht rechtzeitig gefunden. Versuche es noch einmal.":"Standort nicht freigegeben oder hier gesperrt. Prüfe die Ortungsdienste und die Freigabe für Safari.");
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  };
+  $("lc").onclick=function(){pos=null;locUi();};
+  function markBackup(){try{localStorage.setItem(BKK,String(Date.now()));}catch(e){}backupBanner();}
+  function backupDays(){try{var t=parseInt(localStorage.getItem(BKK),10);if(t>0)return Math.floor((Date.now()-t)/86400000);}catch(e){}return null;}
+  function backupBanner(){
+    var d=backupDays(),show=items.length>0&&(d===null||d>=14);
+    $("bw").hidden=!show;
+    if(show)$("bwt").textContent=d===null?"Du hast noch keine Sicherung gemacht.":"Deine letzte Sicherung ist "+d+" Tage alt.";
+    $("bl").textContent="Letzte Sicherung: "+(d===null?"noch keine":d===0?"heute":d===1?"gestern":"vor "+d+" Tagen")+".";
+  }
+  $("bwb").onclick=function(){$("bj").click();};
+  function lossTxt(x){
+    var cap=num($("cp").value);
+    if(!(cap>0)||x.s1==null||x.s2==null||!(x.s2>x.s1))return "";
+    var l=1-((x.s2-x.s1)/100*cap)/x.kwh;
+    return l<-0.02?"":" \u00b7 Ladeverlust ca. "+fv(Math.max(0,l)*100)+" %";
+  }
+  function lossBox(){
+    var cap=num($("cp").value),box=$("lo");
+    if(!(cap>0)){box.innerHTML='<div class="empty">Trag auf der Übersicht die nutzbare Akkukapazität ein und gib beim Laden den Ladestand vorher und nachher an.</div>';return;}
+    var g={all:[0,0,0],AC:[0,0,0],DC:[0,0,0]};
+    items.forEach(function(x){
+      if(x.s1==null||x.s2==null||!(x.s2>x.s1))return;
+      var e=(x.s2-x.s1)/100*cap,t=[g.all];
+      if(x.art==="AC"||x.art==="DC")t.push(g[x.art]);
+      t.forEach(function(a){a[0]+=x.kwh;a[1]+=e;a[2]++;});
+    });
+    if(!g.all[2]){box.innerHTML='<div class="empty">Noch keine Ladevorgänge mit Ladestand vorher und nachher.</div>';return;}
+    function row(l,a,big){return a[2]?sv(l+" ("+a[2]+")",fv(Math.max(0,1-a[1]/a[0])*100)+" %",big):"";}
+    box.innerHTML=row("Ø Ladeverlust gesamt",g.all,true)+row("Davon AC",g.AC)+row("Davon DC",g.DC)+
+      '<p class="note">Verglichen werden die abgerechneten kWh mit der Zunahme im Akku (Ladestand mal Kapazität). Die Werte hängen von deiner eingetragenen Kapazität ab, ein Prozentpunkt Ladestand ist nur auf etwa ein Prozent genau.</p>';
+  }
+  function placeBox(){
+    var m={},keys=[],box=$("pl");
+    items.forEach(function(x){
+      if(x.lat==null||x.lon==null)return;
+      var k=x.lat.toFixed(3)+","+x.lon.toFixed(3),o=m[k];
+      if(!o){o=m[k]={lat:x.lat,lon:x.lon,n:0,kwh:0,cost:0,a:{}};keys.push(k);}
+      o.n++;o.kwh+=x.kwh;o.cost+=x.kwh*x.price;
+      if(x.anbieter)o.a[x.anbieter]=(o.a[x.anbieter]||0)+1;
+    });
+    if(!keys.length){box.innerHTML='<div class="empty">Noch keine Standorte. Tippe beim Laden auf \u201eStandort erfassen\u201c.</div>';return;}
+    keys.sort(function(a,b){return m[b].n-m[a].n;});
+    var h="";
+    keys.slice(0,8).forEach(function(k){
+      var o=m[k],best="",bn=0,an;
+      for(an in o.a){if(o.a[an]>bn){bn=o.a[an];best=an;}}
+      h+='<div class="pv"><div class="pvh"><b>'+esc(best||"Ladeort")+'</b><span>'+f2(o.cost/o.kwh)+' \u20ac pro kWh</span></div><div class="pvm">'+o.n+(o.n===1?' Ladevorgang':' Ladevorg\u00e4nge')+' \u00b7 '+f1(o.kwh)+' kWh \u00b7 <a href="'+mapUrl(o.lat,o.lon)+'" target="_blank" rel="noopener">Karte</a></div></div>';
+    });
+    box.innerHTML=h;
+  }
+
   function drawCharts(c){
     var b=document.querySelectorAll("#mt button");
     for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-m")===metric?"true":"false");
-    monthChart(c);providerList();pie();savingsBox(c);savingsChart(c);
+    monthChart(c);providerList();pie();savingsBox(c);savingsChart(c);lossBox();placeBox();backupBanner();
   }
   $("mt").onclick=function(e){
     var b=e.target&&e.target.closest?e.target.closest("button"):null;
@@ -403,7 +495,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
       var k=x.date.slice(0,7),o=m[k];
       if(!o){o=m[k]={kwh:0,cost:0,e:0,km:0};keys.push(k);}
       o.kwh+=x.kwh;o.cost+=x.kwh*x.price;
-      var s=c.seg[x.id];if(s){o.e+=x.kwh;o.km+=s.km;}
+      var s=c.seg[x.id];if(s){o.e+=s.v*s.km/100;o.km+=s.km;}
     });
     keys.sort();keys=keys.slice(-12);
     if(!keys.length){box.innerHTML='<div class="empty">Noch keine Daten.</div>';return;}
@@ -479,7 +571,9 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
       var meta=fd(x.date)+(x.anbieter?" · "+esc(x.anbieter):"")+(x.art?" · "+x.art:"");
       var h='<div class="l"><b>'+f1(x.kwh)+' kWh</b><span>'+meta+'</span><span>'+nf(x.price,2,3)+' € pro kWh</span>';
       if(x.km>0)h+='<span>Stand '+fi(x.km)+' km</span>';
-      if(sg)h+='<span class="seg">'+fi(sg.km)+' km seit letztem Laden · '+fv(sg.v)+' kWh/100 km</span>';
+      if(x.s1!=null&&x.s2!=null)h+='<span>Ladestand '+fi(x.s1)+' \u2192 '+fi(x.s2)+' %'+lossTxt(x)+'</span>';
+      if(x.lat!=null&&x.lon!=null)h+='<span><a href="'+mapUrl(x.lat,x.lon)+'" target="_blank" rel="noopener">Standort auf Karte</a></span>';
+      if(sg)h+='<span class="seg">'+fi(sg.km)+' km seit letztem Laden · '+fv(sg.v)+' kWh/100 km'+(sg.exact?' (nach Ladestand)':'')+'</span>';
       h+='</div><div class="r">'+f2(x.kwh*x.price)+' €<br></div>';
       d.innerHTML=h;
       var b=document.createElement("button");b.type="button";
@@ -499,18 +593,19 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
   function preview(){
     var k=num($("k").value),p=num($("p").value),km=numKm($("m").value);
     $("pv").textContent=(k>0&&p>=0)?"Preis pro kWh: "+nf(p/k,2,3)+" €":"Preis pro kWh: –";
-    var prev=null,last=null,lines=[];
+    var prev=null,pe=null,last=null,lines=[],s1=pInt($("s1").value),s2=pInt($("s2").value),cap=num($("cp").value);
     items.forEach(function(x){
       if(x.km>0){
         if(last===null||x.km>last)last=x.km;
-        if(km>0&&x.km<km&&(prev===null||x.km>prev))prev=x.km;
+        if(km>0&&x.km<km&&(prev===null||x.km>prev)){prev=x.km;pe=x;}
       }
     });
     if(last!==null)lines.push("Zuletzt eingetragen: "+fi(last)+" km");
-    if(prev!==null){var g=km-prev;lines.push("Seit letztem Laden: "+fi(g)+" km"+(k>0?" · "+fv(k/g*100)+" kWh/100 km":""));}
+    if(prev!==null){var g=km-prev,ex=pe&&pe.s2!=null&&s1!==null&&s2!==null&&s2>s1&&pe.s2>s1,wall=ex?k*(pe.s2-s1)/(s2-s1):k;lines.push("Seit letztem Laden: "+fi(g)+" km"+(k>0?" · "+fv(wall/g*100)+" kWh/100 km"+(ex?" (nach Ladestand)":""):""));}
+    if(cap>0&&k>0&&s1!==null&&s2!==null&&s2>s1){var en=(s2-s1)/100*cap;lines.push("Im Akku angekommen: "+f1(en)+" kWh · Ladeverlust ca. "+fv(Math.max(0,1-en/k)*100)+" %");}
     $("pk").innerHTML=lines.join("<br>");
   }
-  $("k").oninput=preview;$("p").oninput=preview;$("m").oninput=preview;
+  $("k").oninput=preview;$("p").oninput=preview;$("m").oninput=preview;$("s1").oninput=preview;$("s2").oninput=preview;
 
   $("f").onsubmit=function(e){
     e.preventDefault();
@@ -519,8 +614,11 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
     if(!(k>0)){$("er").textContent="Bitte gib die geladenen kWh als Zahl ein.";return;}
     if(!(p>=0)){$("er").textContent="Bitte gib die Kosten als Zahl ein.";return;}
     if(km!==null&&!(km>0)){$("er").textContent="Bitte gib den Kilometerstand als Zahl ein oder lass das Feld leer.";return;}
+    var q1=pInt($("s1").value),q2=pInt($("s2").value);
+    if((q1===null)!==(q2===null)){$("er").textContent="Bitte gib Ladestand vorher und nachher an oder lass beide leer.";return;}
+    if(q1!==null&&!(q1>=0&&q2<=100&&q2>q1)){$("er").textContent="Der Ladestand nachher muss höher sein als vorher (0 bis 100 Prozent).";return;}
     $("er").textContent="";
-    var entry={id:editId||Date.now(),date:d,kwh:k,price:p/k,anbieter:$("a").value,art:$("t").value,km:km};
+    var entry={id:editId||Date.now(),date:d,kwh:k,price:p/k,anbieter:$("a").value,art:$("t").value,km:km,s1:q1,s2:q2,lat:pos?pos.lat:null,lon:pos?pos.lon:null};
     if(editId&&items.some(function(x){return x.id===editId;})){items=items.map(function(x){return x.id===editId?entry:x;});}else items.push(entry);
     lastAnb=$("a").value;save();
     endEdit();armed=null;render();
@@ -539,8 +637,8 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
       msg("Datei erstellt: "+name);
     }catch(e){msg("Speichern hat nicht geklappt.");}
   }
-  $("bj").onclick=function(){
-    saveFile("ladetagebuch-sicherung-"+stamp()+".json",JSON.stringify({version:2,items:items,favs:favs,lastPrice:lastPrice,lastAnb:lastAnb,diesel:{v:$("dv").value,p:$("dp").value},theme:document.documentElement.getAttribute("data-theme")},null,1));
+  $("bj").onclick=function(){markBackup();
+    saveFile("ladetagebuch-sicherung-"+stamp()+".json",JSON.stringify({version:3,items:items,favs:favs,lastPrice:lastPrice,lastAnb:lastAnb,diesel:{v:$("dv").value,p:$("dp").value,c:$("cp").value},theme:document.documentElement.getAttribute("data-theme")},null,1));
   };
   $("bc").onclick=function(){
     var c=calc(),rows=["Datum;Anbieter;Ladeart;kWh;Preis pro kWh (EUR);Kosten (EUR);Kilometerstand;km seit letztem Laden;Verbrauch kWh/100 km"];
@@ -568,6 +666,7 @@ h2::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--a
         if(o.diesel&&typeof o.diesel==="object"){
           if(typeof o.diesel.v==="string"&&num(o.diesel.v)>0)$("dv").value=o.diesel.v;
           if(typeof o.diesel.p==="string"&&num(o.diesel.p)>0)$("dp").value=o.diesel.p;
+          if(typeof o.diesel.c==="string"&&num(o.diesel.c)>0)$("cp").value=o.diesel.c;
           saveDiesel();
         }
         if(TCOL[o.theme])applyTheme(o.theme,true);
