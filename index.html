@@ -103,7 +103,7 @@ a{color:var(--acct);font-weight:700}
 .bk p{font-size:13px;color:var(--mute);margin:10px 0 0}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:6px;background:var(--card);border-top:1.5px solid var(--line);padding:4px 8px calc(6px + env(safe-area-inset-bottom,0px))}
-.tabbar button{flex:1;max-width:200px;background:none;border:0;border-top:3px solid transparent;border-radius:0 0 10px 10px;font:inherit;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:11px 4px;cursor:pointer}
+.tabbar button{flex:1;max-width:200px;background:none;border:0;border-top:3px solid transparent;border-radius:0 0 10px 10px;font:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:11px 4px;cursor:pointer}
 .tabbar button[aria-current="page"]{color:var(--ink);border-top-color:var(--acc)}
 </style>
 </head>
@@ -141,7 +141,7 @@ a{color:var(--acct);font-weight:700}
     <div><span>Kilometerstand</span><b id="tm">–</b></div>
     <div><span>Ø Verbrauch</span><b id="tv">–</b></div>
     <div><span>Ladevorgänge</span><b id="tn">0</b></div>
-    <div><span id="tsl">Ersparnis vs. Diesel</span><b id="ts">–</b></div>
+    <div><span id="tsl">Ersparnis vs. Sprit</span><b id="ts">–</b></div>
   </div>
   <div class="stt" id="st" role="status"></div>
   <div class="warn" id="bw" hidden><span id="bwt"></span><button type="button" class="star" id="bwb" style="padding:8px 12px">Jetzt sichern</button></div>
@@ -157,7 +157,7 @@ a{color:var(--acct);font-weight:700}
     <label>Geladene kWh<input type="text" inputmode="decimal" id="k" placeholder="z. B. 42,5" required></label>
     <label>Kosten (€)<input type="text" inputmode="decimal" id="p" placeholder="z. B. 16,50" required></label>
     <label>Kilometerstand (optional)<input type="text" inputmode="numeric" id="m" placeholder="z. B. 12500"></label>
-    <label>Dieselpreis (€/l)<input type="text" inputmode="decimal" id="dd" placeholder="z. B. 2,05"></label>
+    <label>Spritpreis (€/l)<input type="text" inputmode="decimal" id="dd" placeholder="z. B. 2,05"></label>
     <label>Ladestand vorher (%)<input type="text" inputmode="numeric" id="s1" placeholder="z. B. 20"></label>
     <label>Ladestand nachher (%)<input type="text" inputmode="numeric" id="s2" placeholder="z. B. 80"></label>
     <div class="note full" style="margin:-4px 0 0">Deine Eingaben werden automatisch als Entwurf gespeichert, bis du den Ladevorgang speicherst. So kannst du den Ladestand vor dem Laden eintragen und den Rest danach.</div>
@@ -172,15 +172,6 @@ a{color:var(--acct);font-weight:700}
     <button class="star full cx" type="button" id="cx" hidden>Abbrechen</button>
   </form>
 
-  <h2>Fahrzeug und Diesel-Vergleich</h2>
-  <div class="card">
-    <div class="dz">
-      <label>Diesel-Verbrauch (l/100 km)<input type="text" inputmode="decimal" id="dv"></label>
-      <label>Standard-Dieselpreis (€/l)<input type="text" inputmode="decimal" id="dp"></label>
-    </div>
-    <label class="full" style="margin-bottom:6px">Nutzbare Akkukapazität (kWh)<input type="text" inputmode="decimal" id="cp" placeholder="z. B. 75"></label>
-    <p class="note">Die Akkukapazität brauchst du nur für die Ladeverluste. Angenommener Diesel für den Vergleich. Den Dieselpreis trägst du bei jedem Ladevorgang ein (zum Beispiel nach dem ADAC-Durchschnitt unter adac.de/tanken), die App rechnet pro Ladevorgang mit diesem Preis. Der Standard-Dieselpreis hier füllt neue Ladevorgänge vor und gilt für Einträge ohne eigenen Preis. Die Auswertung findest du unter Statistik.</p>
-  </div>
 </section>
 
 <section id="pg-list" hidden>
@@ -202,10 +193,10 @@ a{color:var(--acct);font-weight:700}
 
 <section id="pg-stats" hidden>
   <h1 class="pt">Statistik</h1>
-  <h2>Ersparnis gegenüber Diesel</h2>
+  <h2>Ersparnis gegenüber Sprit</h2>
   <div class="card">
     <div id="dr"></div>
-    <p class="note">Verglichen werden nur die eingetragenen Ladevorgänge mit einem angenommenen Diesel. Den Diesel-Verbrauch stellst du auf der Übersicht ein, der Dieselpreis kommt aus jedem Ladevorgang. Steuer, Versicherung und Wartung sind nicht berücksichtigt.</p>
+    <p class="note">Verglichen werden nur die eingetragenen Ladevorgänge mit einem angenommenen Verbrenner. Den Spritverbrauch stellst du unter Fahrzeug ein, der Spritpreis kommt aus jedem Ladevorgang. Steuer, Versicherung und Wartung sind nicht berücksichtigt.</p>
   </div>
 
   <h2>Ersparnis im Zeitverlauf</h2>
@@ -231,8 +222,26 @@ a{color:var(--acct);font-weight:700}
   <h2>Ladeorte</h2>
   <div class="card" id="pl"></div>
 </section>
+
+<section id="pg-car" hidden>
+  <h1 class="pt">Fahrzeug</h1>
+  <h2>Elektroauto</h2>
+  <div class="card">
+    <label class="full">Nutzbare Akkukapazität (kWh)<input type="text" inputmode="decimal" id="cp" placeholder="z. B. 75"></label>
+    <p class="note">Die Akkukapazität brauchst du nur für die Ladeverluste.</p>
+  </div>
+
+  <h2>Vergleich mit Verbrenner</h2>
+  <div class="card">
+    <div class="dz">
+      <label>Spritverbrauch (l/100 km)<input type="text" inputmode="decimal" id="dv"></label>
+      <label>Standard-Spritpreis (€/l)<input type="text" inputmode="decimal" id="dp"></label>
+    </div>
+    <p class="note">Angenommener Verbrenner für den Vergleich. Den Spritpreis trägst du bei jedem Ladevorgang ein (zum Beispiel nach dem ADAC-Durchschnitt unter adac.de/tanken), die App rechnet pro Ladevorgang mit diesem Preis. Der Standard-Spritpreis füllt neue Ladevorgänge vor und gilt für Einträge ohne eigenen Preis. Die Auswertung findest du unter Statistik.</p>
+  </div>
+</section>
 </main>
-<nav class="tabbar" id="tb" aria-label="Seiten"><button type="button" data-p="home" aria-current="page">Übersicht</button><button type="button" data-p="list">Verlauf</button><button type="button" data-p="stats">Statistik</button></nav>
+<nav class="tabbar" id="tb" aria-label="Seiten"><button type="button" data-p="home" aria-current="page">Übersicht</button><button type="button" data-p="list">Verlauf</button><button type="button" data-p="stats">Statistik</button><button type="button" data-p="car">Fahrzeug</button></nav>
 <script>
 (function(){
   var KEY="ladetagebuch-v1", items=[], lastPrice="", lastAnb="", favs=[], armed=null;
@@ -334,7 +343,7 @@ a{color:var(--acct);font-weight:700}
   function sv(l,v,big){return '<div class="sv'+(big?' big':'')+'"><span>'+l+'</span><b>'+v+'</b></div>';}
   function savingsBox(c){
     var v=num($("dv").value),box=$("dr");
-    if(!(v>0)){setTop("Ersparnis vs. Diesel","\u2013");box.innerHTML='<div class="empty">Bitte Diesel-Verbrauch eintragen.</div>';return;}
+    if(!(v>0)){setTop("Ersparnis vs. Sprit","\u2013");box.innerHTML='<div class="empty">Bitte Spritverbrauch eintragen.</div>';return;}
     var dsl=0,str=0,dist=0,kwh=0,cost=0,h="";
     items.forEach(function(x){
       kwh+=x.kwh;cost+=x.kwh*x.price;
@@ -342,28 +351,28 @@ a{color:var(--acct);font-weight:700}
       if(s&&q>0){dsl+=v*q*s.km/100;str+=x.kwh*x.price;dist+=s.km;}
     });
     var g=num($("dp").value),avgD=dist>0?dsl/dist*100:(g>0?v*g:null);
-    if(avgD!==null)h+=sv(dist>0?"Diesel pro 100 km (\u00d8)":"Diesel pro 100 km",f2(avgD)+" \u20ac");
+    if(avgD!==null)h+=sv(dist>0?"Sprit pro 100 km (\u00d8)":"Sprit pro 100 km",f2(avgD)+" \u20ac");
     if(dist>0){
       var sp=dsl-str,s100=sp/dist*100;
-      setTop(sp>=0?"Ersparnis vs. Diesel":"Mehrkosten vs. Diesel",f2(Math.abs(sp))+" \u20ac",sp>=0);
+      setTop(sp>=0?"Ersparnis vs. Sprit":"Mehrkosten vs. Sprit",f2(Math.abs(sp))+" \u20ac",sp>=0);
       h+=sv("Strom pro 100 km",f2(str/dist*100)+" \u20ac");
       h+=sv((s100>=0?"Ersparnis":"Mehrkosten")+" pro 100 km",f2(Math.abs(s100))+" \u20ac",true);
-      h+=sv("Diesel h\u00e4tte auf "+fi(dist)+" km gekostet",f2(dsl)+" \u20ac");
+      h+=sv("Sprit h\u00e4tte auf "+fi(dist)+" km gekostet",f2(dsl)+" \u20ac");
       h+=sv("Du hast f\u00fcr Strom bezahlt",f2(str)+" \u20ac");
       h+=sv((sp>=0?"Ersparnis":"Mehrkosten")+" auf "+fi(dist)+" km",f2(Math.abs(sp))+" \u20ac",true);
     }else{
-      setTop("Ersparnis vs. Diesel","\u2013");
+      setTop("Ersparnis vs. Sprit","\u2013");
       h+='<p class="note">Trag mindestens zwei Kilometerst\u00e4nde ein, dann berechne ich die Ersparnis auf deiner gefahrenen Strecke.</p>';
     }
     if(kwh>0&&avgD!==null){
       h+=sv("Gleichstand bei Verbrauch von",fv(avgD/(cost/kwh))+" kWh/100 km");
-      h+='<p class="note">So viel d\u00fcrfte dein Auto bei deinem durchschnittlichen Strompreis ('+f2(cost/kwh)+' \u20ac pro kWh) verbrauchen, damit es genauso teuer wie der Diesel w\u00e4re.</p>';
+      h+='<p class="note">So viel d\u00fcrfte dein Auto bei deinem durchschnittlichen Strompreis ('+f2(cost/kwh)+' \u20ac pro kWh) verbrauchen, damit es genauso teuer wie der Verbrenner w\u00e4re.</p>';
     }
     box.innerHTML=h;
   }
 
   function showPage(p){
-    ["home","list","stats"].forEach(function(n){$("pg-"+n).hidden=p!==n;});
+    ["home","list","stats","car"].forEach(function(n){$("pg-"+n).hidden=p!==n;});
     var b=document.querySelectorAll("#tb button");
     for(var i=0;i<b.length;i++){if(b[i].getAttribute("data-p")===p)b[i].setAttribute("aria-current","page");else b[i].removeAttribute("aria-current");}
     window.scrollTo(0,0);
@@ -376,7 +385,7 @@ a{color:var(--acct);font-weight:700}
     var bs=document.querySelectorAll("#sct button"),i;
     for(i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-m")===smode?"true":"false");
     var box=$("sc"),v=num($("dv").value);
-    if(!(v>0)){box.innerHTML='<div class="empty">Bitte Diesel-Verbrauch eintragen.</div>';return;}
+    if(!(v>0)){box.innerHTML='<div class="empty">Bitte Spritverbrauch eintragen.</div>';return;}
     var m={},keys=[];
     items.forEach(function(x){
       var sg=c.seg[x.id];if(!sg)return;
@@ -394,7 +403,7 @@ a{color:var(--acct);font-weight:700}
     var rg=(mx-mn)||1;
     function Y(x){return top+(mx-x)/rg*ph;}
     var y0=Y(0);
-    var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Säulendiagramm der Ersparnis gegenüber Diesel in Euro">';
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Säulendiagramm der Ersparnis gegenüber Sprit in Euro">';
     s+='<line x1="6" y1="'+y0.toFixed(1)+'" x2="'+(W-6)+'" y2="'+y0.toFixed(1)+'" style="stroke:var(--line)"/>';
     keys.forEach(function(k,j){
       var val=vals[j],cx=6+bw*j+bw/2,yv=Y(val),yt=Math.min(yv,y0),h=Math.max(Math.abs(yv-y0),val!==0?1:0);
@@ -403,7 +412,7 @@ a{color:var(--acct);font-weight:700}
       s+='<text x="'+cx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" font-size="9" style="fill:var(--ink)">'+fi(val)+'</text>';
       s+='<text x="'+cx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" style="fill:var(--mute)">'+k.slice(5)+'/'+k.slice(2,4)+'</text>';
     });
-    s+='</svg><p class="note">Euro. Diesel-Kosten auf der gefahrenen Strecke minus deine Stromkosten, negative Werte bedeuten Mehrkosten.</p>';
+    s+='</svg><p class="note">Euro. Spritkosten auf der gefahrenen Strecke minus deine Stromkosten, negative Werte bedeuten Mehrkosten.</p>';
     box.innerHTML=s;
   }
 
@@ -458,7 +467,7 @@ a{color:var(--acct);font-weight:700}
   }
   function lossBox(){
     var cap=num($("cp").value),box=$("lo");
-    if(!(cap>0)){box.innerHTML='<div class="empty">Trag auf der Übersicht die nutzbare Akkukapazität ein und gib beim Laden den Ladestand vorher und nachher an.</div>';return;}
+    if(!(cap>0)){box.innerHTML='<div class="empty">Trag unter Fahrzeug die nutzbare Akkukapazität ein und gib beim Laden den Ladestand vorher und nachher an.</div>';return;}
     var g={all:[0,0,0],AC:[0,0,0],DC:[0,0,0]};
     items.forEach(function(x){
       if(x.s1==null||x.s2==null||!(x.s2>x.s1))return;
@@ -617,7 +626,7 @@ a{color:var(--acct);font-weight:700}
     items.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id;}).forEach(function(x){
       var sg=c.seg[x.id],d=document.createElement("div");d.className="item";
       var meta=fd(x.date)+(x.anbieter?" · "+esc(x.anbieter):"")+(x.art?" · "+x.art:"");
-      var h='<div class="l"><b>'+f1(x.kwh)+' kWh</b><span>'+meta+'</span><span>'+nf(x.price,2,3)+' € pro kWh'+(x.dp>0?' · Diesel '+f2(x.dp)+' €/l':'')+'</span>';
+      var h='<div class="l"><b>'+f1(x.kwh)+' kWh</b><span>'+meta+'</span><span>'+nf(x.price,2,3)+' € pro kWh'+(x.dp>0?' · Sprit '+f2(x.dp)+' €/l':'')+'</span>';
       if(x.km>0)h+='<span>Stand '+fi(x.km)+' km</span>';
       if(x.s1!=null&&x.s2!=null)h+='<span>Ladestand '+fi(x.s1)+' \u2192 '+fi(x.s2)+' %'+lossTxt(x)+'</span>';
       if(x.lat!=null&&x.lon!=null)h+='<span><a href="'+mapUrl(x.lat,x.lon)+'" target="_blank" rel="noopener">Standort auf Karte</a></span>';
@@ -663,7 +672,7 @@ a{color:var(--acct);font-weight:700}
     if(!(p>=0)){$("er").textContent="Bitte gib die Kosten als Zahl ein.";return;}
     if(km!==null&&!(km>0)){$("er").textContent="Bitte gib den Kilometerstand als Zahl ein oder lass das Feld leer.";return;}
     var ddv=num($("dd").value);
-    if(!(ddv>0)){$("er").textContent="Bitte gib den Dieselpreis zum Zeitpunkt des Ladens ein.";return;}
+    if(!(ddv>0)){$("er").textContent="Bitte gib den Spritpreis zum Zeitpunkt des Ladens ein.";return;}
     var q1=pInt($("s1").value),q2=pInt($("s2").value);
     if((q1===null)!==(q2===null)){$("er").textContent="Bitte gib Ladestand vorher und nachher an oder lass beide leer.";return;}
     if(q1!==null&&!(q1>=0&&q2<=100&&q2>q1)){$("er").textContent="Der Ladestand nachher muss höher sein als vorher (0 bis 100 Prozent).";return;}
